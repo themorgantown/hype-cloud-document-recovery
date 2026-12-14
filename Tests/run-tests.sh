@@ -349,7 +349,7 @@ work="$app_dir"; cleanup; t 'installer guard: parent itself refused' [ -d "$app_
 section 'release zip'
 if [[ -f "$root/make-release.sh" ]]; then
     newcase; r="$c/repo"; /bin/mkdir -p "$r/Source" "$r/Tests" "$r/dist"
-    cp -p "$root/README.txt" "$root/CHANGES.txt" "$root/Install Hype File Recovery.command" "$root/make-release.sh" "$r/"
+    cp -p "$root/README.md" "$root/CHANGES.txt" "$root/Install Hype File Recovery.command" "$root/make-release.sh" "$r/"
     cp -p "$root/Source/"* "$r/Source/"; printf x > "$r/.DS_Store"; printf x > "$r/Source/.DS_Store"; printf x > "$r/Tests/run-tests.sh"; printf old > "$r/dist/old.zip"
     /bin/mkdir "$r/dist/.release-staging.KEEPME"
     out=$(/bin/bash "$r/make-release.sh" 2>&1); rc=$?
@@ -363,7 +363,7 @@ if [[ -f "$root/make-release.sh" ]]; then
     t 'release: refuses to overwrite an existing zip' [ "$rc" -ne 0 -a "$zsha" == "$(sha "$zip")" ]
     /bin/mkdir "$c/x"; /usr/bin/ditto -x -k "$zip" "$c/x"
     z="$c/x/Hype File Recovery $ver"
-    t 'release: expected contents' [ "$(cd "$z" && /usr/bin/find . | LC_ALL=C /usr/bin/sort | /usr/bin/tr '\n' ' ')" == ". ./CHANGES.txt ./Install Hype File Recovery.command ./README.txt ./Source ./Source/Hype File Recovery.applescript ./Source/recover-hype.sh " ]
+    t 'release: expected contents' [ "$(cd "$z" && /usr/bin/find . | LC_ALL=C /usr/bin/sort | /usr/bin/tr '\n' ' ')" == ". ./CHANGES.txt ./Install Hype File Recovery.command ./README.md ./Source ./Source/Hype File Recovery.applescript ./Source/recover-hype.sh " ]
     t 'release: no Tests, dist or .DS_Store' test -z "$(/usr/bin/find "$c/x" \( -name Tests -o -name dist -o -name .DS_Store -o -name __MACOSX \) -print -quit)"
     t 'release: installer keeps its executable bit' [ -x "$z/Install Hype File Recovery.command" ]
     t 'release: helper keeps its executable bit' [ -x "$z/Source/recover-hype.sh" ]
