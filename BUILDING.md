@@ -57,10 +57,15 @@ Then run `Tests/run-tests.sh` and `./make-release.sh`.
 
 ## Publish a GitHub release
 
+This repository uses a single `main` branch and tags releases from `main` (`v<version>`). Do not create separate release branches.
+
 Instructions only; commands are not run by any script here:
 
+1. Commit and push the version bump to `main` (or merge your PR into `main` first).
+2. Create the tagged GitHub release from `main` and attach the zip:
+
 ```
-gh release create v<version> "dist/Hype File Recovery <version>.zip" --title "Hype File Recovery <version>" --notes-file CHANGES.txt
+gh release create v<version> "dist/Hype File Recovery <version>.zip" --target main --title "Hype File Recovery <version>" --notes-file CHANGES.txt
 ```
 
 The zip is the release asset; the README tells users to download it from the Releases page.
