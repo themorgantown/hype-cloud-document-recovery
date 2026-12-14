@@ -1,0 +1,25 @@
+Hype File Recovery 1.1 - changes since 1.0
+
+1.1
+- Fixed: real cloud downloads can be a plain (uncompressed) tar, not gzip. The
+  gzip check is gone; plain tar, gzip tar, and zip are all detected by content.
+- New input names: .hype.pkgf, .hype.tar.gz, .hype.tgz, .hype.tar, .hype.zip,
+  and a regular FILE named .hype (a download that lost its package folder).
+  A real .hype package folder is left alone with a message.
+- Recovered packages get normal permissions (755 folders, 644 files) instead of
+  owner-only 700/600.
+- Archives whose folders have no owner permissions no longer leave a temporary
+  .hype-recovery.* folder behind.
+- A symlink or special file elsewhere in the archive (outside the Hype package)
+  no longer blocks recovery. Links inside the package are still rejected.
+- Never deletes user files: only temporary folders created by the same run are
+  removed, after checks on their location and name.
+- Installer: clearer message when the app already exists (how to update); app
+  now has a bundle identifier and version; the quarantine flag is
+  no longer copied onto the helper script.
+- Linux-only fallbacks removed; macOS only.
+- Added Tests/run-tests.sh, make-release.sh and BUILDING.md (developers).
+- README: accurate first-run (Gatekeeper) steps and real test status.
+
+1.0
+- First version.
