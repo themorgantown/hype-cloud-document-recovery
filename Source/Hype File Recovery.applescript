@@ -1,4 +1,4 @@
--- Hype File Recovery 1.1 — macOS droplet and file-picker interface.
+-- Hype File Recovery 1.2 — macOS droplet and file-picker interface.
 -- Compile with osacompile; install recover-hype.sh in Contents/Resources.
 on run
     try
@@ -45,16 +45,24 @@ on recoverItems(inputFiles)
     on error number -128
         return
     end try
-    repeat with aPath in recoveredPaths
+    if chosenButton is "Show in Finder" then
+        set cmd to "/usr/bin/open -R"
+        repeat with aPath in recoveredPaths
+            set cmd to cmd & " " & quoted form of (contents of aPath)
+        end repeat
         try
-            if chosenButton is "Show in Finder" then
-                do shell script "/usr/bin/open -R " & quoted form of (contents of aPath)
-            else if chosenButton is "Open Documents" then
+            do shell script cmd
+        on error errorText
+            display alert "The document was recovered but could not be opened" message errorText as warning
+        end try
+    else if chosenButton is "Open Documents" then
+        repeat with aPath in recoveredPaths
+            try
                 -- Launch the registered .hype application (normally Tumult Hype).
                 do shell script "/usr/bin/open " & quoted form of (contents of aPath)
-            end if
-        on error errorText
-            display alert "The document was recovered but could not be opened" message ((contents of aPath) & return & errorText) as warning
-        end try
-    end repeat
+            on error errorText
+                display alert "The document was recovered but could not be opened" message ((contents of aPath) & return & errorText) as warning
+            end try
+        end repeat
+    end if
 end recoverItems

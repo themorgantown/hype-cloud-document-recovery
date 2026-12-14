@@ -1,5 +1,5 @@
 #!/bin/bash
-# Hype File Recovery 1.1 tests. macOS only, bash 3.2, built-in tools only.
+# Hype File Recovery 1.2 tests. macOS only, bash 3.2, built-in tools only.
 # Everything happens inside one mktemp directory; nothing outside it is touched.
 # Usage: Tests/run-tests.sh      Exit status is non-zero if any check fails.
 [[ $(/usr/bin/uname -s) == Darwin ]] || { printf 'Run this on a Mac.\n' >&2; exit 1; }
@@ -153,13 +153,18 @@ printf 'hello, I am not an archive\n' > "$c/dl/Text.hype.pkgf"; check_fail 'non-
 check_fail 'missing file' "$c/dl/Nope.hype.pkgf" 'not a readable local file'
 printf x > "$c/dl/Wrong.txt"; check_fail 'wrong extension' "$c/dl/Wrong.txt" 'Select a .hype.pkgf'
 printf x > "$c/dl/.hype"; check_fail 'no document name' "$c/dl/.hype" 'no document name'
-# a real .hype package folder: left alone, with a message
+# a real .hype package folder (with and without trailing slash, as AppleScript passes): left alone, with a message
 newcase; mkpkg "$c/dl/Real.hype"; before=$(treesha "$c/dl/Real.hype")
 run_helper "$c/dl/Real.hype"
 t 'package folder: refused' [ "$rc" -ne 0 ]
 t 'package folder: says already a Hype document' err_has 'already a Hype document'
 t 'package folder: untouched' [ "$before" == "$(treesha "$c/dl/Real.hype")" ]
 t 'package folder: nothing else created' [ "$(listing "$c/dl")" == "Real.hype" ]
+run_helper "$c/dl/Real.hype/"
+t 'package folder with trailing slash: refused' [ "$rc" -ne 0 ]
+t 'package folder with trailing slash: says already a Hype document' err_has 'already a Hype document'
+t 'package folder with trailing slash: untouched' [ "$before" == "$(treesha "$c/dl/Real.hype")" ]
+t 'package folder with trailing slash: nothing else created' [ "$(listing "$c/dl")" == "Real.hype" ]
 newcase; /bin/mkdir "$c/dl/x"; t 'two arguments refused' /bin/bash -c "! /bin/bash '$helper' a b 2>/dev/null"
 t 'zero arguments refused' /bin/bash -c "! /bin/bash '$helper' 2>/dev/null"
 

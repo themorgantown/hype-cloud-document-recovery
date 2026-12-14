@@ -44,7 +44,7 @@ Builds into `~/Applications/Hype File Recovery.app` (ad-hoc signed). It refuses 
 
 ## Version bump checklist
 
-Change the version (currently 1.1) in all of these; `make-release.sh` checks them:
+Change the version (currently 1.2) in all of these; `make-release.sh` checks them:
 
 - `Source/recover-hype.sh` header comment
 - `Source/Hype File Recovery.applescript` header comment

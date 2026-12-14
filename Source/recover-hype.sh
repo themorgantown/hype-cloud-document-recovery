@@ -1,5 +1,5 @@
 #!/bin/bash
-# Hype File Recovery 1.1 — recover a locally downloaded Hype package archive.
+# Hype File Recovery 1.2 — recover a locally downloaded Hype package archive.
 # Usage: recover-hype.sh /absolute/path/Project.hype.pkgf
 # stdout: recovered path only; stderr: errors. Never modifies the input archive.
 # Never deletes anything it did not create in this run (see remove_ours).
@@ -11,8 +11,10 @@ fail() { printf '%s\n' "$*" >&2; exit 1; }
 [[ $# -eq 1 ]] || fail 'Select exactly one archive per recovery invocation.'
 source_path=$1
 [[ "$source_path" = /* ]] || source_path="$PWD/$source_path"
-# Collapse repeated slashes so the removal guard in remove_ours matches mktemp paths.
+# Collapse repeated slashes and strip trailing slashes (AppleScript passes
+# folder paths with a trailing slash) so filename checks and remove_ours work.
 while [[ "$source_path" == *//* ]]; do source_path=${source_path//\/\//\/}; done
+while [[ "$source_path" != / && "$source_path" == */ ]]; do source_path=${source_path%/}; done
 filename=${source_path##*/}
 # A real Hype document is a package (a folder). Never touch it.
 if [[ -d "$source_path" ]]; then
@@ -58,13 +60,13 @@ extract="$work/extracted"
 /bin/mkdir "$extract"
 
 # Cloud downloads may be plain tar, gzip tar or zip; tar detects the format.
-# Only a gzip stream can be tested up front for a friendlier message.
-if [[ $(/usr/bin/od -An -tx1 -N2 < "$source_path" | /usr/bin/tr -d ' \n') == 1f8b ]]; then
-    /usr/bin/gzip -t < "$source_path" 2> /dev/null || fail 'This gzip archive is incomplete or damaged. Try downloading it again.'
-fi
 # macOS tar (bsdtar) has path traversal protections enabled by default.
 # Do not use -P/--absolute-paths, --insecure or --unlink-first.
 if ! /usr/bin/tar --no-same-owner --no-same-permissions -xf "$source_path" -C "$extract" 2> "$work/error.log"; then
+    # Only test the gzip stream after a failure so valid archives are not decompressed twice.
+    if [[ $(/usr/bin/od -An -tx1 -N2 < "$source_path" | /usr/bin/tr -d ' \n') == 1f8b ]]; then
+        /usr/bin/gzip -t < "$source_path" 2> /dev/null || fail 'This gzip archive is incomplete or damaged. Try downloading it again.'
+    fi
     fail "Could not extract the archive (incomplete, damaged or not a supported archive): $(/usr/bin/head -c 700 "$work/error.log")"
 fi
 # Archive folders may lack owner permissions; chmod does not follow symlinks.

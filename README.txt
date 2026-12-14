@@ -1,4 +1,4 @@
-HYPE FILE RECOVERY 1.1
+HYPE FILE RECOVERY 1.2
 Fix Hype documents that a cloud service turned into a single file.
 (Unofficial. Not made by Tumult or Microsoft.)
 
@@ -15,7 +15,7 @@ Your downloaded file is never changed or deleted.
 
 
 SET UP (one time, about a minute)
-1. Unzip "Hype File Recovery 1.1.zip" (double-click it).
+1. Unzip "Hype File Recovery 1.2.zip" (double-click it).
 2. Double-click "Install Hype File Recovery.command".
    macOS will probably say it cannot check the file. That is normal for
    free tools that are not sold through Apple. Click Done, then:

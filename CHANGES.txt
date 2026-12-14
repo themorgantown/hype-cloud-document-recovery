@@ -1,4 +1,13 @@
-Hype File Recovery 1.1 - changes since 1.0
+Hype File Recovery 1.2 - changes since 1.1
+
+1.2
+- Fixed: dropping a real .hype package folder onto the app (which passes a
+  trailing slash) now shows the "already a Hype document" message instead of
+  the generic "not a readable local file" error.
+- Improved performance on gzip archives: valid gzip archives are no longer
+  decompressed twice (gzip -t now runs only when extraction fails).
+- Improved "Show in Finder" for multiple recovered documents: reveals all
+  recovered documents in a single Finder command instead of looping one by one.
 
 1.1
 - Fixed: real cloud downloads can be a plain (uncompressed) tar, not gzip. The
