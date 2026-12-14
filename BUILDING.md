@@ -1,6 +1,6 @@
 # Building and releasing Hype File Recovery
 
-End users: read `README.txt` (it ships inside the release zip). This file is for developers.
+End users: read `README.md` (it ships inside the release zip). This file is for developers.
 
 ## Requirements
 
@@ -14,7 +14,8 @@ Source/recover-hype.sh               core recovery logic (the app calls it per f
 Source/Hype File Recovery.applescript  droplet / file picker (compiled by osacompile)
 Tests/run-tests.sh                   test suite (not shipped)
 make-release.sh                      builds dist/Hype File Recovery <version>.zip
-README.txt, CHANGES.txt              end-user docs (shipped)
+README.md, CHANGES.txt               end-user docs (shipped)
+.github/workflows/release.yml        builds and publishes the release when a v* tag is pushed
 BUILDING.md                          this file (not shipped)
 ```
 
@@ -32,7 +33,7 @@ Works inside its own `mktemp` directory only. Prints pass/fail counts and exits 
 ./make-release.sh
 ```
 
-Writes `dist/Hype File Recovery <version>.zip` (README.txt, CHANGES.txt, the installer with its executable bit, `Source/`). It writes only inside `dist/`, refuses to overwrite an existing zip, and refuses to run if a shipped file does not carry the version. `dist/` is git-ignored.
+Writes `dist/Hype File Recovery <version>.zip` (README.md, CHANGES.txt, the installer with its executable bit, `Source/`). It writes only inside `dist/`, refuses to overwrite an existing zip, and refuses to run if a shipped file does not carry the version. `dist/` is git-ignored.
 
 ## Build and install locally without the zip
 
@@ -50,22 +51,23 @@ Change the version (currently 1.2) in all of these; `make-release.sh` checks the
 - `Source/Hype File Recovery.applescript` header comment
 - `Install Hype File Recovery.command` header comment and `version=` (sets the app's `CFBundleShortVersionString` and `CFBundleVersion`)
 - `make-release.sh` `version=` (also names the zip)
-- `README.txt` title line
+- `README.md` title line
 - `CHANGES.txt` (new section at the top)
 
 Then run `Tests/run-tests.sh` and `./make-release.sh`.
 
 ## Publish a GitHub release
 
-This repository uses a single `main` branch and tags releases from `main` (`v<version>`). Do not create separate release branches.
+This repository uses a single `main` branch and tags releases from `main` (`v<version>`). Do not create release branches.
 
-Instructions only; commands are not run by any script here:
-
-1. Commit and push the version bump to `main` (or merge your PR into `main` first).
-2. Create the tagged GitHub release from `main` and attach the zip:
+1. Commit the version bump and merge it into `main`.
+2. Tag that commit on `main` and push the tag:
 
 ```
-gh release create v<version> "dist/Hype File Recovery <version>.zip" --target main --title "Hype File Recovery <version>" --notes-file CHANGES.txt
+git tag -a v<version> -m "Hype File Recovery <version>"
+git push origin v<version>
 ```
 
-The zip is the release asset; the README tells users to download it from the Releases page.
+Pushing the tag runs `.github/workflows/release.yml` on a macOS runner. It checks that the tag matches `version=` in `make-release.sh`, runs `./make-release.sh`, and creates the GitHub release with the zip attached and `CHANGES.txt` as notes. Do not also run `gh release create` by hand; the workflow would then fail because the release already exists.
+
+The zip is the release asset; the README links users to the Releases page.

@@ -12,7 +12,7 @@ name="Hype File Recovery $version"
 zip="$dist/$name.zip"
 
 # Every shipped file must carry the same version.
-for f in README.txt CHANGES.txt Source/recover-hype.sh "Source/Hype File Recovery.applescript" "Install Hype File Recovery.command"; do
+for f in README.md CHANGES.txt Source/recover-hype.sh "Source/Hype File Recovery.applescript" "Install Hype File Recovery.command"; do
     [[ -f "$root/$f" ]] || { printf 'Missing %s\n' "$f" >&2; exit 1; }
     /usr/bin/grep -qiF "recovery $version" "$root/$f" || { printf 'Version %s not found in %s\n' "$version" "$f" >&2; exit 1; }
 done
@@ -39,7 +39,7 @@ stage=$(/usr/bin/mktemp -d "$dist/.release-staging.XXXXXXXX")
 pkg="$stage/$name"
 /bin/mkdir "$pkg"
 # cp -X drops extended attributes; the Source/* glob skips .DS_Store and other dotfiles.
-/bin/cp -X "$root/README.txt" "$root/CHANGES.txt" "$root/Install Hype File Recovery.command" "$pkg/"
+/bin/cp -X "$root/README.md" "$root/CHANGES.txt" "$root/Install Hype File Recovery.command" "$pkg/"
 /bin/mkdir "$pkg/Source"
 /bin/cp -RX "$root"/Source/* "$pkg/Source/"
 /bin/chmod 755 "$pkg/Install Hype File Recovery.command" "$pkg/Source/recover-hype.sh"
