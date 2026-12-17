@@ -5,7 +5,7 @@
 set -euo pipefail
 umask 022
 [[ $(/usr/bin/uname -s) == Darwin ]] || { printf 'Run this on a Mac.\n' >&2; exit 1; }
-version=1.2
+version=1.3
 root=$(cd "$(/usr/bin/dirname "$0")" && pwd)
 dist="$root/dist"
 name="Hype File Recovery $version"

@@ -1,4 +1,4 @@
--- Hype File Recovery 1.2 — macOS droplet and file-picker interface.
+-- Hype File Recovery 1.3 — macOS droplet and file-picker interface.
 -- Compile with osacompile; install recover-hype.sh in Contents/Resources.
 on run
     try

@@ -1,11 +1,11 @@
 #!/bin/bash
-# Hype File Recovery 1.2 tests. macOS only, bash 3.2, built-in tools only.
+# Hype File Recovery tests. macOS only, bash 3.2, built-in tools only.
 # Everything happens inside one mktemp directory; nothing outside it is touched.
 # Usage: Tests/run-tests.sh      Exit status is non-zero if any check fails.
 [[ $(/usr/bin/uname -s) == Darwin ]] || { printf 'Run this on a Mac.\n' >&2; exit 1; }
 root=$(cd "$(/usr/bin/dirname "$0")/.." && pwd)
 helper="$root/Source/recover-hype.sh"
-real_sample="/Users/daniel/Downloads/HypeFiles/300x600_VideoRX_Halfpage 3.hype"
+real_sample=${HYPE_REAL_SAMPLE:-"$HOME/Downloads/HypeFiles/300x600_VideoRX_Halfpage 3.hype"}
 tmp_parent=${TMPDIR:-/tmp}; tmp_parent=${tmp_parent%/}
 T=$(/usr/bin/mktemp -d "$tmp_parent/hype-tests.XXXXXXXX") || exit 1
 test_cleanup() { # remove only the directory created above

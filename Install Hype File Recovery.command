@@ -1,5 +1,5 @@
 #!/bin/bash
-# Hype File Recovery 1.2 — build the droplet locally using the macOS AppleScript compiler.
+# Hype File Recovery 1.3 — build the droplet locally using the macOS AppleScript compiler.
 set -euo pipefail
 umask 022
 if [[ $(/usr/bin/uname -s) != Darwin ]]; then
@@ -8,7 +8,7 @@ fi
 root=$(cd "$(/usr/bin/dirname "$0")" && pwd)
 app_dir="$HOME/Applications"
 app="$app_dir/Hype File Recovery.app"
-version=1.2
+version=1.3
 work=''
 # Only remove the staging folder this run created: directly in ~/Applications
 # and named .hype-install.*. The installed app is never removed or replaced.
@@ -48,4 +48,4 @@ fi
 /bin/mv -n "$built" "$app_dir/"
 [[ ! -e "$built" && -d "$app" ]] || { printf 'Could not install the app.\n' >&2; exit 1; }
 printf '\nInstalled: %s\nDrag downloaded .hype.pkgf files onto the app, or open it to choose files.\n' "$app"
-/usr/bin/open -R "$app" || true
+if [[ -t 1 ]]; then /usr/bin/open -R "$app" || true; fi

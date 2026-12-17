@@ -4,7 +4,7 @@ End users: read `README.md` (it ships inside the release zip). This file is for 
 
 ## Requirements
 
-macOS only. Built-in tools only: `bash` 3.2, `tar` (bsdtar), `ditto`, `plutil`, `osacompile`, `codesign`, `shasum`, `xattr`. Nothing to install. `gh` is needed only to publish a release.
+The Mac installer and its tests use built-in macOS tools. The browser build requires stable Rust with the `wasm32-unknown-unknown` target. The generated HTML runs in a modern browser and can be opened from disk.
 
 ## Layout
 
@@ -14,6 +14,8 @@ Source/recover-hype.sh               core recovery logic (the app calls it per f
 Source/Hype File Recovery.applescript  droplet / file picker (compiled by osacompile)
 Tests/run-tests.sh                   test suite (not shipped)
 make-release.sh                      builds dist/Hype File Recovery <version>.zip
+make-web.sh                          builds dist/web/index.html
+Web/                                 Rust recovery library, tests, and browser page template
 README.md, CHANGES.txt               end-user docs (shipped)
 .github/workflows/release.yml        builds and publishes the release when a v* tag is pushed
 BUILDING.md                          this file (not shipped)
@@ -25,7 +27,22 @@ BUILDING.md                          this file (not shipped)
 Tests/run-tests.sh
 ```
 
-Works inside its own `mktemp` directory only. Prints pass/fail counts and exits non-zero on any failure. One test uses a real cloud download if `~/Downloads/HypeFiles/300x600_VideoRX_Halfpage 3.hype` exists, otherwise it is skipped with a note. Takes under a minute and about 1 GB of temporary disk.
+The Mac suite works inside its own temporary directory and exits non-zero on failure. Set `HYPE_REAL_SAMPLE` to a real cloud download to include it. The suite also looks for `~/Downloads/HypeFiles/300x600_VideoRX_Halfpage 3.hype` by default.
+
+```sh
+cargo test --locked --manifest-path Web/Cargo.toml
+```
+
+The Rust suite checks recovery and ZIP output. On macOS it also compares recovered file trees with the shell tool. Set `HYPE_REAL_SAMPLE` to include the same real download in that comparison.
+
+## Build the browser app
+
+```sh
+rustup target add wasm32-unknown-unknown
+./make-web.sh
+```
+
+Open `dist/web/index.html` in your browser. The build embeds the WebAssembly, worker, and guide in one HTML file. The page processes files on the device. To keep an earlier build, pass a different output directory to `make-web.sh`.
 
 ## Build the release zip
 
@@ -45,7 +62,7 @@ Builds into `~/Applications/Hype File Recovery.app` (ad-hoc signed). It refuses 
 
 ## Version bump checklist
 
-Change the version (currently 1.2) in all of these; `make-release.sh` checks them:
+Change the version (currently 1.3) in these files. `make-release.sh` checks the shipped files against its version.
 
 - `Source/recover-hype.sh` header comment
 - `Source/Hype File Recovery.applescript` header comment
@@ -54,7 +71,7 @@ Change the version (currently 1.2) in all of these; `make-release.sh` checks the
 - `README.md` title line
 - `CHANGES.txt` (new section at the top)
 
-Then run `Tests/run-tests.sh` and `./make-release.sh`.
+Run both test suites and both build scripts. The release workflow also runs them on pull requests.
 
 ## Publish a GitHub release
 
@@ -68,6 +85,6 @@ git tag -a v<version> -m "Hype File Recovery <version>"
 git push origin v<version>
 ```
 
-Pushing the tag runs `.github/workflows/release.yml` on a macOS runner. It checks that the tag matches `version=` in `make-release.sh`, runs `./make-release.sh`, and creates the GitHub release with the zip attached and `CHANGES.txt` as notes. Do not also run `gh release create` by hand; the workflow would then fail because the release already exists.
+The workflow checks the tag against `make-release.sh`, runs both test suites, and builds the Mac ZIP and standalone `Hype-File-Recovery-Web-<version>.html`. It publishes both assets with `CHANGES.txt` as the release notes and deploys the same HTML to GitHub Pages.
 
-The zip is the release asset; the README links users to the Releases page.
+The project’s Pages source is **GitHub Actions**. If the `github-pages` deployment environment restricts deployments, allow release tags matching `v*`.

@@ -1,4 +1,12 @@
-Hype File Recovery 1.2 - changes since 1.1
+Hype File Recovery 1.3 - changes since 1.2
+
+1.3
+- Recover documents in your browser at https://themorgantown.github.io/hype-cloud-document-recovery/.
+- The browser keeps recovery on your device and downloads a ZIP containing the
+  recovered .hype document. It can read tar, gzip tar and ZIP archives, including
+  files renamed by a browser.
+- Download Hype-File-Recovery-Web-1.3.html to use the same tool and guide offline.
+  The Mac installer ZIP is also included in the release.
 
 1.2
 - Fixed: dropping a real .hype package folder onto the app (which passes a

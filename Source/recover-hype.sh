@@ -1,5 +1,5 @@
 #!/bin/bash
-# Hype File Recovery 1.2 — recover a locally downloaded Hype package archive.
+# Hype File Recovery 1.3 — recover a locally downloaded Hype package archive.
 # Usage: recover-hype.sh /absolute/path/Project.hype.pkgf
 # stdout: recovered path only; stderr: errors. Never modifies the input archive.
 # Never deletes anything it did not create in this run (see remove_ours).
