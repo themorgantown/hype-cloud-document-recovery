@@ -400,16 +400,12 @@ fn conflicting_package_paths_are_rejected() {
 }
 
 #[test]
-fn zip_reads_respect_the_remaining_budget() {
-    let archive = zip_of(&[f("Doc.hype/data.plist", PLIST)]);
-    let mut zip = Some(Zip::new(Cursor::new(archive.as_slice())).unwrap());
-    let entries = list_zip(zip.as_mut().unwrap()).unwrap();
-    let (_, entry) = find_package(&entries).unwrap();
-    assert_eq!(read(&archive, &mut zip, entry, PLIST.len()).unwrap(), PLIST);
-    assert_eq!(
-        read(&archive, &mut zip, entry, PLIST.len() - 1).unwrap_err(),
-        TOO_LARGE
-    );
+fn copying_respects_the_remaining_budget() {
+    let mut output = Vec::new();
+    let error =
+        copy_bounded(&mut Cursor::new(PLIST), &mut output, PLIST.len() as u64 - 1).unwrap_err();
+    assert_eq!(error.kind(), io::ErrorKind::FileTooLarge);
+    assert_eq!(output, &PLIST[..PLIST.len() - 1]);
 }
 
 #[test]
@@ -457,4 +453,99 @@ fn document_names() {
     ] {
         assert_eq!(document_name(file_name), base, "{file_name:?}");
     }
+}
+
+#[test]
+fn batch_accepts_multiple_package_archives_and_reports_damaged_members() {
+    use crate::batch::{Batch, Notice};
+
+    let tar = tar_of(&pkg("Cloud wrapper"));
+    let gzip = gz(&tar);
+    let mut entries = vec![
+        f("Downloads/First/Résumé.hype.pkgf", &tar),
+        f("Downloads/Second/Re\u{301}sume\u{301}.hype.tgz", &gzip),
+        f("Downloads/Damaged.hype", b"not a document"),
+        f("Downloads/notes.txt", b"unrelated file"),
+    ];
+    entries.extend(pkg("Downloads/Third.hype"));
+    entries.push(f("Downloads/Third.hype/Resources/archive.zip", &tar));
+    let collection = zip_of(&entries);
+    let mut batch = Batch::new(STAMP).unwrap();
+    let mut recovered = 0;
+    let mut errors = Vec::new();
+    batch
+        .add(
+            "Downloads.zip",
+            Cursor::new(Cow::Borrowed(collection.as_slice())),
+            |notice| match notice {
+                Notice::Recovered => recovered += 1,
+                Notice::Failed { path, reason } => {
+                    errors.push((path.to_owned(), reason.to_owned()))
+                }
+            },
+        )
+        .unwrap();
+    assert_eq!(recovered, 3);
+    assert_eq!(errors.len(), 1);
+    assert!(errors[0].0.ends_with("Damaged.hype"));
+    let (name, output) = batch.finish().unwrap().unwrap();
+    assert_eq!(name, "Recovered Hype Documents.zip");
+    let tree = unzip(output.get_ref(), zip_stamp(STAMP));
+    assert!(tree.contains_key("Résumé.hype/data.plist"));
+    assert!(tree.contains_key("Re\u{301}sume\u{301} (Recovered 2).hype/data.plist"));
+    assert_eq!(
+        tree["Third.hype/Resources/archive.zip"].0.as_deref(),
+        Some(tar.as_slice())
+    );
+    assert_eq!(tree["Third.hype/Resources/run.sh"].1, 0o755);
+}
+
+#[test]
+fn a_broken_package_cannot_leave_partial_files_in_the_batch() {
+    use crate::batch::{Batch, Notice};
+
+    let mut broken = zip::ZipWriter::new(Cursor::new(Vec::new()));
+    let options =
+        zip::write::SimpleFileOptions::default().compression_method(zip::CompressionMethod::Stored);
+    broken.start_file("Bad.hype/data.plist", options).unwrap();
+    broken.write_all(PLIST).unwrap();
+    broken
+        .start_file("Bad.hype/Resources/first.css", options)
+        .unwrap();
+    broken.write_all(b"first file").unwrap();
+    broken
+        .start_file("Bad.hype/Resources/second.css", options)
+        .unwrap();
+    broken.write_all(b"unique payload").unwrap();
+    let mut unfit = broken.finish().unwrap().into_inner();
+    let offset = unfit
+        .windows(b"unique payload".len())
+        .position(|bytes| bytes == b"unique payload")
+        .unwrap();
+    unfit[offset] = b'U'; // Simulate transport damage to a resource after the ZIP was built.
+    let good = tar_of(&pkg("Cloud wrapper"));
+    let mut batch = Batch::new(STAMP).unwrap();
+    batch
+        .add(
+            "Bad.hype.zip",
+            Cursor::new(Cow::Borrowed(unfit.as_slice())),
+            |notice| {
+                assert!(
+                    matches!(notice, Notice::Failed { reason, .. } if reason.starts_with(EXTRACT))
+                );
+            },
+        )
+        .unwrap();
+    batch
+        .add(
+            "Good.hype.pkgf",
+            Cursor::new(Cow::Borrowed(good.as_slice())),
+            |notice| {
+                assert!(matches!(notice, Notice::Recovered));
+            },
+        )
+        .unwrap();
+    let (name, output) = batch.finish().unwrap().unwrap();
+    assert_eq!(name, "Good.hype.zip");
+    assert_eq!(unzip(output.get_ref(), zip_stamp(STAMP)), expected("Good"));
 }

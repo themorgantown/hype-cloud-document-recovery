@@ -1,16 +1,14 @@
-# Hype File Recovery 1.3
+# Hype File Recovery 1.4
 
 Fix Tumult Hype documents that a cloud service turned into a single file.
 
-> Unofficial. Not made by Tumult or Microsoft.
-
-## Recover a file in your browser
+## Recover files in your browser
 
 1. Open the [Hype File Recovery web app](https://themorgantown.github.io/hype-cloud-document-recovery/).
-2. Drop the problem file onto the page or choose it from your computer.
-3. Download the recovered ZIP. Unzip it on your Mac and open the `.hype` document in Tumult Hype.
+2. Drop one or more problem files, a folder, or a ZIP of Hype downloads onto the page. You can also use the file or folder picker.
+3. Download the recovery ZIP. Unzip it on your Mac and open the `.hype` documents in Tumult Hype.
 
-Your original file stays on your computer. The web app has a guide with supported formats and troubleshooting. To use it offline, download the HTML file from the [latest release](https://github.com/themorgantown/hype-cloud-document-recovery/releases/latest) and open it in your browser.
+Your files stay on your computer. The browser processes downloads up to 1 GiB and builds one recovery ZIP per selection. Its guide lists batch limits and explains how to use it offline. [Latest release](https://github.com/themorgantown/hype-cloud-document-recovery/releases/latest)
 
 ## What is wrong with my file?
 
@@ -27,7 +25,7 @@ For large files, get the Mac installer ZIP from the [latest release](https://git
 
 ## Set up (one time, about a minute)
 
-1. Unzip **Hype File Recovery 1.3.zip** (double-click it).
+1. Double-click the downloaded Mac installer ZIP to unzip it.
 2. Double-click **Install Hype File Recovery.command**.
    macOS will probably say it cannot check the file. That is normal for free tools that are not sold through Apple. Click **Done**, then:
    - open **System Settings > Privacy & Security**,

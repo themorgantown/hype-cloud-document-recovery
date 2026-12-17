@@ -42,7 +42,7 @@ rustup target add wasm32-unknown-unknown
 ./make-web.sh
 ```
 
-Open `dist/web/index.html` in your browser. The build embeds the WebAssembly, worker, and guide in one HTML file. The page processes files on the device. To keep an earlier build, pass a different output directory to `make-web.sh`.
+Open `dist/web/index.html` in your browser. The build embeds the WebAssembly, worker, and guide in one HTML file. The worker reads input and builds temporary data in chunks, using browser-managed blobs outside WebAssembly memory. To keep an earlier build, pass a different output directory to `make-web.sh`.
 
 ## Build the release zip
 
@@ -62,7 +62,7 @@ Builds into `~/Applications/Hype File Recovery.app` (ad-hoc signed). It refuses 
 
 ## Version bump checklist
 
-Change the version (currently 1.3) in these files. `make-release.sh` checks the shipped files against its version.
+Change the version (currently 1.4) in these files. `make-release.sh` checks the shipped files against its version.
 
 - `Source/recover-hype.sh` header comment
 - `Source/Hype File Recovery.applescript` header comment
