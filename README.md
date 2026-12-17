@@ -1,8 +1,16 @@
-# Hype File Recovery 1.2
+# Hype File Recovery 1.3
 
 Fix Tumult Hype documents that a cloud service turned into a single file.
 
 > Unofficial. Not made by Tumult or Microsoft.
+
+## Recover a file in your browser
+
+1. Open the [Hype File Recovery web app](https://themorgantown.github.io/hype-cloud-document-recovery/).
+2. Drop the problem file onto the page or choose it from your computer.
+3. Download the recovered ZIP. Unzip it on your Mac and open the `.hype` document in Tumult Hype.
+
+Your original file stays on your computer. The web app has a guide with supported formats and troubleshooting. To use it offline, download the HTML file from the [latest release](https://github.com/themorgantown/hype-cloud-document-recovery/releases/latest) and open it in your browser.
 
 ## What is wrong with my file?
 
@@ -13,13 +21,13 @@ A Hype document is really a folder. When you store it in OneDrive, Google Drive 
 
 This little app turns that file back into a normal Hype document. Your downloaded file is never changed or deleted.
 
-## Download
+## Download the Mac app
 
-Get the latest `Hype File Recovery <version>.zip` from the [Releases page](https://github.com/themorgantown/hype-cloud-document-recovery/releases).
+For large files, get the Mac installer ZIP from the [latest release](https://github.com/themorgantown/hype-cloud-document-recovery/releases/latest).
 
 ## Set up (one time, about a minute)
 
-1. Unzip **Hype File Recovery 1.2.zip** (double-click it).
+1. Unzip **Hype File Recovery 1.3.zip** (double-click it).
 2. Double-click **Install Hype File Recovery.command**.
    macOS will probably say it cannot check the file. That is normal for free tools that are not sold through Apple. Click **Done**, then:
    - open **System Settings > Privacy & Security**,
@@ -29,7 +37,7 @@ Get the latest `Hype File Recovery <version>.zip` from the [Releases page](https
    Stuck? See [If the installer will not open](#if-the-installer-will-not-open).
 3. A Finder window opens showing **Hype File Recovery** in your Applications folder. Drag it to your Dock so it is easy to find.
 
-## Recover a document
+## Recover a document with the Mac app
 
 1. Download the broken file from your cloud service to your **Downloads** folder.
 2. Drag the file onto the **Hype File Recovery** icon (or double-click the app and pick the file).
@@ -48,7 +56,7 @@ You can drop several files at once.
 
 ---
 
-## More details
+## More details about the Mac app
 
 You do not need to read this section to use the app.
 
@@ -122,40 +130,3 @@ Developers: see `BUILDING.md` in the [project repository](https://github.com/the
 - https://forums.tumult.com/t/speicherung-von-hype-dateien-auf-einem-microsoft-onedrive/23519
 - https://forums.tumult.com/t/reverse-engineer-a-hype-document/14823/2
 - https://developer.apple.com/library/archive/documentation/LanguagesUtilities/Conceptual/MacAutomationScriptingGuide/ProcessDroppedFilesandFolders.html
-
----
-
-## For maintainers: branches and releases
-
-This repository has one long-lived branch, `main`. Releases are Git tags on `main` (`v<version>`, for example `v1.3`); there are no release branches. Build and test steps are in `BUILDING.md`.
-
-### Cut a release
-
-1. Bump the version everywhere listed in `BUILDING.md`, run `Tests/run-tests.sh`, and merge to `main`.
-2. Tag the merge commit on `main` and push the tag:
-
-   ```sh
-   git tag -a v1.3 -m "Hype File Recovery 1.3"
-   git push origin v1.3
-   ```
-
-3. The **Release** GitHub Actions workflow (`.github/workflows/release.yml`) builds `Hype File Recovery 1.3.zip` with `make-release.sh` and publishes it as a GitHub release for that tag, with `CHANGES.txt` as the notes. It fails if the tag does not match the version in `make-release.sh`.
-
-### One-time cleanup: move from release branches to tags
-
-Earlier versions lived on `release/v1.1` and `release/v1.2`. To finish the move to `main` plus tags:
-
-- [ ] Confirm `main` holds everything from `release/v1.1` and `release/v1.2` (`git log main..origin/release/v1.2` prints nothing).
-- [ ] Tag the existing releases on `main` if they have no tag yet (`v1.1`, `v1.2`).
-- [ ] Set the GitHub default branch to `main` (Settings > General > Default branch).
-- [ ] Retarget open pull requests that point at a release branch to `main`.
-- [ ] Delete the remote release branches:
-
-  ```sh
-  git push origin --delete release/v1.1
-  git push origin --delete release/v1.2
-  ```
-
-- [ ] Tell contributors to branch from `main`.
-
-**Rollback:** a deleted branch can be recreated from its last commit or tag, for example `git push origin v1.2:refs/heads/release/v1.2`. Avoid bringing release branches back once the policy is in place.
