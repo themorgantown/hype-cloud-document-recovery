@@ -1,4 +1,12 @@
-Hype File Recovery 1.3 - changes since 1.2
+Hype File Recovery 1.4 - changes since 1.3
+
+1.4
+- Recover files from a folder and its subfolders, or from a ZIP containing
+  Hype archives or packages. The browser creates one ZIP per selection and
+  reports files it could not recover.
+- Browser recovery reads and writes in chunks. It supports downloads up to
+  1 GiB, individual expanded packages up to 2 GiB, and batch ZIPs up to about
+  4 GiB, subject to available browser storage and memory.
 
 1.3
 - Recover documents in your browser at https://themorgantown.github.io/hype-cloud-document-recovery/.

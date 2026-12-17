@@ -19,6 +19,9 @@ h1 { margin-bottom: 0; }
 #results [data-state="error"] { border-color: #c62828; }
 #results [data-state="ok"] { border-color: #2e7d32; }
 #results a { font-weight: bold; }
+#results button { margin: .5rem .5rem .25rem 0; }
+#selection-notice:empty { display: none; }
+#drop input { max-width: 100%; }
 :focus-visible { outline: 3px solid Highlight; outline-offset: 2px; }
 </style>
 </head>
@@ -26,162 +29,43 @@ h1 { margin-bottom: 0; }
 <main>
 <h1>Hype File Recovery</h1>
 <p class="lead">Fix Tumult Hype documents that a cloud service turned into a single file.</p>
-<p class="note">Unofficial. Not made by Tumult or Microsoft.</p>
 <noscript><p><strong>This page needs JavaScript to recover a file.</strong></p></noscript>
 <div id="drop">
-<p><strong>Drop your downloaded file here</strong></p>
-<p><label for="file-input">or choose it from your computer:</label> <input id="file-input" type="file" multiple></p>
-<p class="note">Works with files such as MyProject.hype.pkgf, or a MyProject.hype that Hype will not open.</p>
+<p><strong>Drop files, folders, or a ZIP here</strong></p>
+<p><label for="file-input">Choose files</label> <input id="file-input" type="file" multiple></p>
+<p><label for="folder-input">Choose a folder</label> <input id="folder-input" type="file" webkitdirectory multiple></p>
+<p class="note">For example, select several <code>.hype.pkgf</code> files or a ZIP full of Hype downloads.</p>
 </div>
-<p>Your file stays on your computer. Nothing is uploaded.</p>
-<ul id="results" aria-live="polite"></ul>
+<p>Your files stay on your computer. Nothing is uploaded.</p>
+<p id="selection-notice" role="status"></p>
+<ul id="results"></ul>
 <section aria-labelledby="guide">
-<h2 id="guide">How to recover a document</h2>
+<h2 id="guide">How to recover documents</h2>
 <ol>
-<li>Download the problem file from OneDrive, Google Drive, or your other cloud service.</li>
-<li>Drop it onto this page or choose it using the file picker. You can select several files at once.</li>
-<li>Click the download link for each recovered document.</li>
-<li>On your Mac, open the downloaded ZIP if your browser hasn’t already unpacked it. Open the resulting <code>.hype</code> document in Tumult Hype.</li>
+<li>Download the problem files from your cloud service.</li>
+<li>Choose the files, a folder, or a ZIP containing your downloads. Folders are searched for supported archives, including in subfolders.</li>
+<li>Download the recovery ZIP. Unzip it on your Mac, then open the resulting <code>.hype</code> documents in Tumult Hype.</li>
 </ol>
-<p>Keep the original download until you’ve checked the recovered document in Hype.</p>
+<p>Keep the original downloads until you’ve checked the recovered documents in Hype.</p>
 <details>
 <summary>Supported files and troubleshooting</summary>
-<p>The browser reads ZIP, tar, and gzip-compressed tar files. It recognizes those formats even if your browser renamed the file. A working <code>.hype</code> package folder can be opened directly in Hype.</p>
-<p>The browser handles downloads up to 64 MiB and packages up to 128 MiB after decompression. If a file is too large or your browser runs out of memory, try the Mac app.</p>
-<p>If the download is incomplete, download it again. Recovery repackages the files in the archive. Missing documents or resources need to be restored from a backup.</p>
+<p>The browser reads ZIP, tar, and gzip-compressed tar files. A collection ZIP can contain Hype archives or several Hype packages. Working <code>.hype</code> folders on your computer can be opened directly in Hype.</p>
+<p>Each download can be up to 1 GiB and each expanded package up to 2 GiB. The recovery ZIP holds up to about 4 GiB and 100,000 entries, and a batch can process up to 10,000 documents. Available memory and storage vary by browser and device. Use smaller batches or try the Mac app for larger individual archives.</p>
+<p>Damaged documents are reported individually when other documents can still be recovered. If a download is incomplete, download it again. Restore missing resources from a backup.</p>
 </details>
 </section>
 </main>
 <footer>
-<p>To work offline, download the HTML file from the release and open it in your browser. The same release includes the Mac app. <a href="https://github.com/themorgantown/hype-cloud-document-recovery/releases/latest">Get the latest release</a></p>
+<p>To work offline, download the HTML file from the release and open it in your browser. We recommend Google Chrome, which we tested with large files and folder batches. The same release includes the Mac app. <a href="https://github.com/themorgantown/hype-cloud-document-recovery/releases/latest">Get the latest release</a></p>
 </footer>
 <script id="wasm" type="application/octet-stream">
 @@WASM_BASE64@@
 </script>
 <script id="recovery-worker" type="text/plain">
-'use strict';
-async function recover({ file, module }) {
-  const data = new Uint8Array(await file.arrayBuffer());
-  // A fresh instance for every file: the wasm side never frees memory.
-  const { memory, hfr_alloc, hfr_recover } = (await WebAssembly.instantiate(module, {})).exports;
-  const name = new TextEncoder().encode(file.name);
-  const namePtr = hfr_alloc(name.length) >>> 0;
-  const dataPtr = hfr_alloc(data.length) >>> 0;
-  // Views on memory.buffer are made only after the last allocation: growing the memory detaches earlier ones.
-  new Uint8Array(memory.buffer).set(name, namePtr);
-  new Uint8Array(memory.buffer).set(data, dataPtr);
-  const d = new Date();
-  const dosDateTime = ((d.getFullYear() - 1980) << 25 | (d.getMonth() + 1) << 21 | d.getDate() << 16 |
-    d.getHours() << 11 | d.getMinutes() << 5 | d.getSeconds() >> 1) >>> 0;
-  const record = hfr_recover(namePtr, name.length, dataPtr, data.length, dosDateTime) >>> 0;
-  const [ok, outNamePtr, outNameLen, bodyPtr, bodyLen] = new Uint32Array(memory.buffer, record, 5);
-  const body = new Uint8Array(memory.buffer, bodyPtr, bodyLen);
-  const text = new TextDecoder();
-  if (!ok) {
-    self.postMessage({ error: text.decode(body) });
-    return;
-  }
-  const zip = body.slice();
-  const outputName = text.decode(new Uint8Array(memory.buffer, outNamePtr, outNameLen));
-  self.postMessage({ name: outputName, zip }, [zip.buffer]);
-}
-self.onmessage = ({ data }) => {
-  recover(data).catch(() => self.postMessage({ failed: true }));
-};
+@@RECOVERY_WORKER@@
 </script>
 <script>
-'use strict';
-const drop = document.getElementById('drop');
-const input = document.getElementById('file-input');
-const results = document.getElementById('results');
-const FOLDER = 'This is already a Hype document. Open it directly in Tumult Hype.';
-const FAILED = 'This file could not be processed in the browser. It may be too large or damaged. Try the Mac app.';
-const INPUT_LIMIT = 64 * 1024 * 1024;
-
-// The worker and WebAssembly are embedded so the same page works offline.
-const workerSource = new Blob([document.getElementById('recovery-worker').textContent], { type: 'text/javascript' });
-let wasm;
-
-function add(parent, tag, text) {
-  const element = document.createElement(tag);
-  element.textContent = text;
-  parent.append(element);
-  return element;
-}
-
-async function recover(file) {
-  if (file.size > INPUT_LIMIT) return { error: 'This download exceeds the 64 MiB browser limit. Use the Mac app.' };
-  const module = await (wasm ??= WebAssembly.compile(Uint8Array.from(
-    atob(document.getElementById('wasm').textContent), char => char.charCodeAt(0))));
-  const workerUrl = URL.createObjectURL(workerSource);
-  let worker;
-  try {
-    worker = new Worker(workerUrl);
-    return await new Promise((resolve, reject) => {
-      worker.onmessage = event => resolve(event.data.failed ? { error: FAILED } : event.data);
-      worker.onerror = reject;
-      worker.onmessageerror = reject;
-      worker.postMessage({ file, module });
-    });
-  } finally {
-    worker?.terminate();
-    URL.revokeObjectURL(workerUrl);
-  }
-}
-
-// job: a File, or { name, folder: true } for a dropped folder
-async function handle(job) {
-  const row = add(results, 'li', '');
-  row.dataset.state = 'working';
-  add(row, 'strong', job.name);
-  const status = add(row, 'p', 'Recovering…');
-  let result;
-  try {
-    result = job.folder ? { error: FOLDER } : await recover(job);
-  } catch (e) { // a wasm trap, a failed allocation or an unreadable file
-    console.error(e);
-    result = { error: FAILED };
-  }
-  if (result.error) {
-    status.textContent = result.error;
-    row.dataset.state = 'error';
-    return;
-  }
-  status.textContent = 'Recovered. ';
-  const link = add(status, 'a', 'Download ' + result.name);
-  link.download = result.name;
-  // The URL is never revoked: the link has to keep working while the page is open.
-  link.href = URL.createObjectURL(new Blob([result.zip], { type: 'application/zip' }));
-  const folder = result.name.replace(/\.zip$/, '');
-  add(row, 'p', `Open your Downloads folder. If you see ${result.name}, double-click it. Then open ${folder} in Hype.`);
-  row.dataset.state = 'ok';
-}
-
-let queue = Promise.resolve();
-function enqueue(jobs) {
-  for (const job of jobs) queue = queue.then(() => handle(job));
-}
-
-input.addEventListener('change', () => {
-  enqueue([...input.files]);
-  input.value = ''; // so the same file can be chosen again
-});
-// Dropping anywhere on the page works; preventDefault stops the browser from opening the file.
-addEventListener('dragover', e => { e.preventDefault(); drop.classList.add('over'); });
-addEventListener('dragleave', () => drop.classList.remove('over'));
-addEventListener('drop', e => {
-  e.preventDefault();
-  drop.classList.remove('over');
-  const jobs = [];
-  for (const item of e.dataTransfer.items ?? []) {
-    if (item.kind !== 'file') continue;
-    // A folder is not read: a .hype folder is a working Hype document.
-    const entry = item.webkitGetAsEntry?.();
-    const job = entry?.isDirectory ? { name: entry.name, folder: true } : item.getAsFile();
-    if (job) jobs.push(job);
-  }
-  enqueue(jobs.length ? jobs : [...e.dataTransfer.files]);
-});
+@@RECOVERY_PAGE@@
 </script>
 </body>
 </html>

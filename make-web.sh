@@ -10,7 +10,6 @@ out="$out_dir/index.html"
 page="$root/Web/page.html"
 export CARGO_TARGET_DIR=${CARGO_TARGET_DIR:-"$root/Web/target"}
 wasm="$CARGO_TARGET_DIR/wasm32-unknown-unknown/release/hype_file_recovery_web.wasm"
-marker='@@WASM_BASE64@@'
 
 if [[ ! -d "$(rustc --print sysroot)/lib/rustlib/wasm32-unknown-unknown" ]]; then
     printf 'Rust target wasm32-unknown-unknown is not installed. Run: rustup target add wasm32-unknown-unknown\n' >&2
@@ -24,9 +23,11 @@ fi
 cargo build --manifest-path "$root/Web/Cargo.toml" --release --target wasm32-unknown-unknown --locked
 [[ -s "$wasm" ]] || { printf 'Missing %s\n' "$wasm" >&2; exit 1; }
 
-# The marker must be alone on exactly one line of the template.
-line=$(/usr/bin/grep -nxF "$marker" "$page" | /usr/bin/cut -d: -f1) || true
-[[ "$line" =~ ^[0-9]+$ ]] || { printf 'Web/page.html must contain the line %s exactly once.\n' "$marker" >&2; exit 1; }
+# Require exactly one occurrence of each marker, alone on its own line.
+for marker in '@@WASM_BASE64@@' '@@RECOVERY_WORKER@@' '@@RECOVERY_PAGE@@'; do
+    count=$(/usr/bin/grep -xcF "$marker" "$page") || true
+    [[ "$count" == 1 ]] || { printf 'Web/page.html must contain the line %s exactly once.\n' "$marker" >&2; exit 1; }
+done
 
 tmp=''
 # Remove only the temp file created below (directly in dist/web/).
@@ -40,11 +41,14 @@ trap 'exit 143' TERM
 /bin/mkdir -p "$out_dir"
 tmp=$(/usr/bin/mktemp "$out_dir/.index.html.XXXXXXXX")
 
-{
-    /usr/bin/head -n $((line - 1)) "$page"
-    /usr/bin/base64 < "$wasm" | /usr/bin/fold -w 76
-    /usr/bin/tail -n +$((line + 1)) "$page"
-} > "$tmp"
+while IFS= read -r line; do
+    case "$line" in
+        '@@WASM_BASE64@@') /usr/bin/base64 < "$wasm" | /usr/bin/fold -w 76 ;;
+        '@@RECOVERY_WORKER@@') /bin/cat "$root/Web/worker.js" ;;
+        '@@RECOVERY_PAGE@@') /bin/cat "$root/Web/page.js" ;;
+        *) printf '%s\n' "$line" ;;
+    esac
+done < "$page" > "$tmp"
 /bin/chmod 644 "$tmp"
 /bin/mv -n "$tmp" "$out"
 [[ -f "$out" && ! -e "$tmp" ]] || { printf 'Could not create %s\n' "$out" >&2; exit 1; }
