@@ -9,7 +9,7 @@
 body { font: 1rem/1.5 system-ui, sans-serif; max-width: 40rem; margin: 2rem auto; padding: 0 1rem; }
 h1 { margin-bottom: 0; }
 .lead { font-size: 1.15rem; margin-top: .25rem; }
-.note, footer { font-size: .9rem; opacity: .75; }
+footer { font-size: .9rem; opacity: .75; }
 #drop { border: 2px dashed; border-radius: .75rem; padding: 2rem 1rem; text-align: center; }
 #drop.over { border-style: solid; background: color-mix(in srgb, Highlight 25%, transparent); }
 #drop strong { font-size: 1.25rem; }
@@ -28,13 +28,12 @@ h1 { margin-bottom: 0; }
 <body>
 <main>
 <h1>Hype File Recovery</h1>
-<p class="lead">Fix Tumult Hype documents that a cloud service turned into a single file.</p>
+<p class="lead">A Tumult Hype document is a folder of files. When you download it from OneDrive, Google Drive, or a similar service, it can arrive as a single file that Hype can’t open, such as <code>MyProject.hype.pkgf</code> or <code>MyProject.hype</code>. This tool rebuilds the document folder from that download.</p>
 <noscript><p><strong>This page needs JavaScript to recover a file.</strong></p></noscript>
 <div id="drop">
 <p><strong>Drop files, folders, or a ZIP here</strong></p>
 <p><label for="file-input">Choose files</label> <input id="file-input" type="file" multiple></p>
 <p><label for="folder-input">Choose a folder</label> <input id="folder-input" type="file" webkitdirectory multiple></p>
-<p class="note">For example, select several <code>.hype.pkgf</code> files or a ZIP full of Hype downloads.</p>
 </div>
 <p>Your files stay on your computer. Nothing is uploaded.</p>
 <p id="selection-notice" role="status"></p>
